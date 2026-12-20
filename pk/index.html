@@ -133,6 +133,8 @@ td input.w{width:5.5em}
 .pc .kt{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
 .pc .nm{font:400 21px/1.15 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .hg{font-size:14px;letter-spacing:.06em;margin-top:2px}
+.pc .hp{display:inline-block;margin-top:6px;padding:3px 8px;font-size:12px;letter-spacing:.06em;background:#8b6a3e;color:#fff}
+.hppbar{margin:0 0 14px;padding:10px 14px;background:#8b6a3e;color:#fff;font-size:14px;letter-spacing:.04em}
 .pc small{color:var(--mute);font-size:12px;letter-spacing:.08em}
 .pc .no{color:#a5582c}
 .fav{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 1px 2px #0007)}
@@ -380,12 +382,13 @@ const QA=a=>[
  ['Perawatan',a.perawatan||'']
 ].filter(x=>x[1]);
 const fillKat=()=>{const ks=[...new Set(arts.map(a=>a.kategori).filter(Boolean))].sort();const cur=$('ak').value;$('ak').innerHTML='<option value="">Semua kategori</option><option value="__fav">Favorit saja</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');if(ks.includes(cur)||cur==='__fav')$('ak').value=cur};
+const hppTag=a=>{const p=hpp[a.id]?.per_size;if(!p)return '';const v=Object.values(p).filter(x=>typeof x==='number');if(!v.length)return '';const lo=Math.min(...v),hi=Math.max(...v);return `<span class="hp">HPP ${rp(lo)}${hi!==lo?' – '+rp(hi):''}</span>`};
 const drawArts=()=>{
  const sorted=[...arts].sort((a,b)=>(!!b.fav-!!a.fav)||String(a.kategori).localeCompare(String(b.kategori))||String(a.nama).localeCompare(String(b.nama)));
  fillKat();
  const w=$('aq').value.toLowerCase().trim().split(/\s+/).filter(Boolean),k=$('ak').value;
  const list=sorted.filter(a=>(!k||(k==='__fav'?a.fav:a.kategori===k))&&w.every(v=>[a.nama,a.kode,a.kategori,a.warna,a.bahan,(a.sku||[]).map(x=>x.k).join(' ')].join(' ').toLowerCase().includes(v)));
- $('arts').innerHTML=list.length?list.map(a=>{const ok=szCols(a.sizes||[]).length>1||exKeys(a.sizes||[]).length;return `<div class="pcw${a.fav?' isfav':''}"><button type="button" class="pc" data-p="${esc(a.id)}"><span class="ph">${thumbHtml(a.id,'thumb')}</span><span class="pt"><span class="kt">${esc(a.kategori||'')}</span><span class="nm">${esc(judul(a))}</span><small>${esc(a.kode||'')}</small>${a.harga&&/Rp[\d.]+/.test(a.harga)?`<span class="hg">${esc(a.harga.match(/Rp[\d.]+/)[0])}</span>`:''}${ok?'':'<small class="no">Size chart belum ada</small>'}</span></button><button type="button" class="fav${a.fav?' on':''}" data-fav="${esc(a.id)}" aria-pressed="${a.fav?'true':'false'}" aria-label="${a.fav?'Hapus dari favorit':'Tandai favorit'}: ${esc(a.nama)}" title="${a.fav?'Hapus dari favorit':'Tandai favorit'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button></div>`}).join(''):'<p class="note">Tidak ada produk yang cocok.</p>';
+ $('arts').innerHTML=(Object.keys(hpp).length?'<p class="hppbar" style="grid-column:1/-1">HPP terbuka. HPP tampil di setiap kartu produk; klik produk untuk HPP per size. Klik Kunci HPP untuk menyembunyikan.</p>':'')+(list.length?list.map(a=>{const ok=szCols(a.sizes||[]).length>1||exKeys(a.sizes||[]).length;return `<div class="pcw${a.fav?' isfav':''}"><button type="button" class="pc" data-p="${esc(a.id)}"><span class="ph">${thumbHtml(a.id,'thumb')}</span><span class="pt"><span class="kt">${esc(a.kategori||'')}</span><span class="nm">${esc(judul(a))}</span><small>${esc(a.kode||'')}</small>${a.harga&&/Rp[\d.]+/.test(a.harga)?`<span class="hg">${esc(a.harga.match(/Rp[\d.]+/)[0])}</span>`:''}${hppTag(a)}${ok?'':'<small class="no">Size chart belum ada</small>'}</span></button><button type="button" class="fav${a.fav?' on':''}" data-fav="${esc(a.id)}" aria-pressed="${a.fav?'true':'false'}" aria-label="${a.fav?'Hapus dari favorit':'Tandai favorit'}: ${esc(a.nama)}" title="${a.fav?'Hapus dari favorit':'Tandai favorit'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button></div>`}).join(''):'<p class="note">Tidak ada produk yang cocok.</p>');
  const cur=$('cArt').value;
  $('cArt').innerHTML='<option value="">Acuan umum</option>'+sorted.map(a=>`<option value="${esc(a.id)}">${esc(judul(a))} · ${esc(a.kode||'')}</option>`).join('');
  if([...$('cArt').options].some(o=>o.value===cur))$('cArt').value=cur;
@@ -539,7 +542,7 @@ async function bukaHpp(pw){
 $('hppBtn').onclick=()=>{if(Object.keys(hpp).length){hpp={};drawArts();$('hppBtn').textContent='Buka HPP';toast('HPP dikunci');return}$('pwMsg').textContent='';$('pwIn').value='';$('pw').showModal();$('pwIn').focus()};
 $('pwX').onclick=()=>$('pw').close();
 $('pwForm').addEventListener('submit',async e=>{e.preventDefault();$('pwGo').disabled=true;$('pwMsg').textContent='Membuka…';
- try{hpp=await bukaHpp($('pwIn').value);$('pwIn').value='';$('pw').close();$('hppBtn').textContent='Kunci HPP';drawArts();toast('HPP terbuka')}
+ try{hpp=await bukaHpp($('pwIn').value);$('pwIn').value='';$('pw').close();$('hppBtn').textContent='Kunci HPP';drawArts();toast('HPP terbuka');$('artikel').scrollIntoView({behavior:'smooth'})}
  catch(err){$('pwMsg').textContent=err?.message==='file'?'File HPP tidak ditemukan.':'Password salah.'}
  finally{$('pwGo').disabled=false}});
 }
