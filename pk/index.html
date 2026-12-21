@@ -118,6 +118,9 @@ main{padding:0 32px 48px}
 .blok.hpp{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:0 5px 5px 0;color:var(--ink)}
 .salin-cepat{display:flex;flex-wrap:wrap;gap:6px}
+.salin-atas{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.salin-atas .cap{margin-bottom:8px}
+.salin-cepat .tombol.ok{background:var(--ok);color:#10140f;border-color:var(--ok)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -621,8 +624,7 @@ function drawPanel(){
   ${hp?`<div class="blok hpp"><h3>HPP per size</h3><p>${Object.entries(hpp[a.id].per_size).sort((x,y)=>{const o=(a.sizes||[]).map(r=>r.s),u=['XS','S','M','L','XL','XXL','XXXL','3XL','4XL'];const f=s=>{const i=o.indexOf(s);return i>=0?i:100+(u.indexOf(s)>=0?u.indexOf(s):(parseFloat(s)||50))};return f(x[0])-f(y[0])}).map(([s,v])=>esc(s)+' '+rp(v)).join(' · ')}</p></div>`:''}
   <div class="blok"><h3>Size chart (cm)${c?` · ${esc(last.dasar)} → size ${esc(c.s)}`:''}</h3>${tabelSize(a,c,true)}</div>
   <div class="blok"><h3>Bahan</h3><p>${esc(a.bahan||'Bahan belum diisi')}</p>${a.fitur?`<p class="kecil">Fitur: ${esc(a.fitur)}</p>`:''}</div>
-  <div class="blok"><h3>Jawaban siap salin</h3>${jawabanProduk(a)}</div>
-  <div class="blok"><h3>Salin cepat</h3><div class="salin-cepat">${qa.map((q,i)=>`<button type="button" class="tombol kecil" data-qa="${i}">${esc(q[0])}</button>`).join('')}</div></div>`;
+  <div class="blok"><h3>Jawaban siap salin</h3>${jawabanProduk(a)}</div>`;
  else if(tab==='size')isi=`<div class="blok"><h3>Size chart lengkap (cm, ukuran baju)</h3>${tabelSize(a,c,false)}</div>${a.panduan_fit?`<div class="blok"><h3>Panduan size</h3><p>${esc(a.panduan_fit)}</p></div>`:''}<div class="blok"><button type="button" class="tombol isi" data-calc>Cari size untuk produk ini</button></div>`;
  else if(tab==='bahan')isi=`<div class="blok"><h3>Bahan</h3><p>${esc(a.bahan||'Bahan belum diisi')}</p>${FABOF(a)?`<p class="kecil">${esc(FABOF(a).t)}</p>`:''}</div><div class="blok"><h3>Fitur</h3><div>${String(a.fitur||'').split(',').map(s=>s.trim()).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')||'<span class="kecil">–</span>'}</div></div>${a.perawatan||FABOF(a)?`<div class="blok"><h3>Perawatan</h3><p>${esc(a.perawatan||FABOF(a).c)}</p></div>`:''}`;
  else if(tab==='sku')isi=skus.length?`<div class="blok"><h3>Kode SKU</h3><div class="scroll"><table><thead><tr><th>Warna</th>${ss.map(s=>`<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${ws.map(w=>`<tr><td>${esc(w)}</td>${ss.map(s=>`<td>${esc(skus.find(x=>x.w===w&&x.s===s)?.k||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:'<div class="blok"><p class="kecil">Kode SKU belum ada.</p></div>';
@@ -638,6 +640,7 @@ function drawPanel(){
   ${wr.length?`<div class="warna">${wr.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}
   <div class="p-aksi"><button type="button" class="tombol kecil fav-p" data-favp>${a.fav?'♥ Favorit':'♡ Favorit'}</button>${MODE==='claude'&&db?'<button type="button" class="tombol kecil" data-ed>Ubah data</button>':''}</div>
  </div></div>
+ ${qa.length?`<div class="salin-atas"><div class="cap">Salin untuk pembeli</div><div class="salin-cepat">${qa.map((q,i)=>`<button type="button" class="tombol kecil" data-qa="${i}">Salin: ${esc(q[0])}</button>`).join('')}</div></div>`:''}
  <div class="tab-p" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'aktif':''}" data-tab="${k}">${n}</button>`).join('')}</div>
  ${isi}`;
  drawJejak();
