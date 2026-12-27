@@ -888,7 +888,9 @@ const pindah=d=>{const R=$('etR');R.classList.remove('jalan');R.style.transform=
 const selesai=()=>{if(!et?.anim)return;const d=et.anim;clearTimeout(et.tm);et.anim=0;pindah(d)};
 const geser=d=>{if(!et||et.foto.length<2)return;selesai();const R=$('etR');R.classList.add('jalan');R.style.transform='translateX('+-d*100+'%)';et.anim=d;et.tm=setTimeout(selesai,230)};
 const penuh=()=>{selesai();$('et').classList.add('penuh');try{history.pushState({foto:2},'')}catch{}};
-const keluarPenuh=()=>{selesai();if(history.state?.foto===2)history.back();else $('et').classList.remove('penuh')};
+/* riwayat tab mentok 50: mundur bisa keluar dari aplikasi, jadi catatannya cukup diganti di tempat */
+const mentok=()=>history.length>=50;
+const keluarPenuh=()=>{selesai();if(history.state?.foto===2&&!mentok())history.back();else{$('et').classList.remove('penuh');if(history.state?.foto)history.replaceState({foto:1},'')}};
 const ikutWarna=()=>{const j=et.w.findIndex(v=>v.f===et.foto[et.i]);if(j>=0)et.wi=j};
 $('et').addEventListener('click',e=>{
  if(habisGeser){habisGeser=false;return}
@@ -906,7 +908,7 @@ $('et').addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(!et)return;if(e.key==='ArrowLeft'){e.preventDefault();geser(-1)}if(e.key==='ArrowRight'){e.preventDefault();geser(1)}});
 $('et').addEventListener('cancel',e=>{if($('et').classList.contains('penuh')){e.preventDefault();keluarPenuh()}});
-$('et').addEventListener('close',()=>{if($('et').open)return;const ke=et?.ke;clearTimeout(et?.tm);et=null;$('et').classList.remove('penuh');if(history.state?.foto){if(ke)addEventListener('popstate',()=>setTimeout(()=>{location.hash=ke}),{once:true});history.go(-history.state.foto)}else if(ke)location.hash=ke});
+$('et').addEventListener('close',()=>{if($('et').open)return;const ke=et?.ke;clearTimeout(et?.tm);et=null;$('et').classList.remove('penuh');if(history.state?.foto&&mentok())history.replaceState(null,'');if(history.state?.foto){if(ke)addEventListener('popstate',()=>setTimeout(()=>{location.hash=ke}),{once:true});history.go(-history.state.foto)}else if(ke)location.hash=ke});
 addEventListener('popstate',()=>{if(!$('et').open)return;if(!history.state?.foto)$('et').close();else if(history.state.foto===1){selesai();$('et').classList.remove('penuh')}});
 /* geser foto dengan jari atau mouse, foto ikut bergerak */
 let tx=null,habisGeser=false;
